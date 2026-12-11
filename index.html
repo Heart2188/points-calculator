@@ -188,7 +188,22 @@
     .b9 { background: #f3e8ff; color: #6b21a8; }
     .b10 { background: #e0e7ff; color: #3730a3; }
     .b11 { background: #d1fae5; color: #065f46; }
-    .b12 { background: #dbeafe; color: #1e40af; }
+    /* 2000 的标签：五彩底，深色字保证看得清 */
+    .b12 {
+      background-image: linear-gradient(100deg,
+        #ffb3c8 0%, #ffd79a 15%, #fff08f 30%, #b7f7c6 45%,
+        #a8e9ff 60%, #c8b8ff 75%, #ffb3e2 90%, #ffb3c8 100%);
+      background-size: 300% 100%;
+      background-position: 0% 50%;
+      color: #3b0764;
+      box-shadow: 0 2px 8px rgba(147, 51, 234, .25),
+                  inset 0 0 0 1px rgba(255, 255, 255, .75);
+      animation: badge-rainbow 6s linear infinite;
+    }
+    @keyframes badge-rainbow {
+      from { background-position: 0% 50%; }
+      to { background-position: 100% 50%; }
+    }
 
     /* 库存输入 */
     .inventory-grid {
