@@ -28,6 +28,7 @@ const TYPES = [
   { id: 9,  name: '600',  value: 600,  leopardCount: 6,  leopardPoints: 4200 },
   { id: 10, name: '800',  value: 800,  leopardCount: 5,  leopardPoints: 4800 },
   { id: 11, name: '1500', value: 1500, leopardCount: 4, leopardPoints: 7000 },
+  { id: 12, name: '2000', value: 2000, leopardCount: 0, leopardPoints: 0 },
 ];
 
 const TYPE_INDEX = {};
@@ -109,6 +110,7 @@ function buildPlan(counts, comboUses) {
   // 剩余数量优先做豹子回收（奖励恒为正，能凑够就做）
   const leopardItems = [];
   for (const t of TYPES) {
+    if (!(t.leopardCount > 0)) continue; // 没有豹子回收的号码直接跳过
     const left = counts[t.id] - used[t.id];
     const n = Math.floor(left / t.leopardCount);
     if (n > 0) {
@@ -189,6 +191,10 @@ function tupleScore(counts, uses) {
     const t = TYPES[k];
     if (used[k] > counts[t.id]) return -1;
     const left = counts[t.id] - used[k];
+    if (!(t.leopardCount > 0)) {
+      points += left * t.value;
+      continue;
+    }
     const blocks = Math.floor(left / t.leopardCount);
     points += blocks * t.leopardPoints + (left - blocks * t.leopardCount) * t.value;
   }
