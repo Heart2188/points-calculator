@@ -627,7 +627,9 @@
           '<td class="bonus">+' + fmt(comboBonus(c)) + '</td></tr>';
       }).join('');
 
-      document.getElementById('ruleLeopardBody').innerHTML = TYPES.map(function (t) {
+      document.getElementById('ruleLeopardBody').innerHTML = TYPES.filter(function (t) {
+        return t.leopardCount > 0;
+      }).map(function (t) {
         return '<tr><td>' + typeBadge(t) + '</td><td>' + t.leopardCount + ' 个</td>' +
           '<td>' + fmt(t.leopardPoints) + ' 点</td>' +
           '<td class="bonus">+' + fmt(leopardBonus(t)) + '</td></tr>';
@@ -669,7 +671,9 @@
 
         const note = document.createElement('div');
         note.className = 'leopard-note';
-        note.textContent = '豹子：凑' + t.leopardCount + '个=' + fmt(t.leopardPoints) + '点';
+        note.textContent = t.leopardCount > 0
+          ? '豹子：凑' + t.leopardCount + '个=' + fmt(t.leopardPoints) + '点'
+          : '没有豹子回收';
 
         minus.addEventListener('click', function () {
           input.value = Math.max(0, (parseInt(input.value, 10) || 0) - 1);
@@ -686,7 +690,7 @@
         stepper.appendChild(plus);
         card.appendChild(nameRow);
         card.appendChild(stepper);
-        card.appendChild(note);
+        if (t.leopardCount > 0) card.appendChild(note);
         grid.appendChild(card);
       }
     }
