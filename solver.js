@@ -41,6 +41,7 @@ const COMBOS = [
   { id: 2, name: '组合2', need: [5, 6, 7, 8, 10],        points: 2800 },
   { id: 3, name: '组合3', need: [5, 6, 7, 8, 11],        points: 3700 },
   { id: 4, name: '组合4', need: [6, 7, 8, 9, 10, 11],    points: 5200 },
+  { id: 5, name: '组合5', need: [7, 8, 9, 10, 11, 12],   points: 8888 },
 ];
 
 // 豹子回收的面值加成（回收点数 - 消耗数量 × 面值）
@@ -178,7 +179,7 @@ function comboCap(counts, combo, already = {}) {
 
 // 只算点数的快速打分（不在遍历过程中生成完整方案，避免大库存时卡顿）
 function tupleScore(counts, uses) {
-  const used = [0, 0, 0, 0, 0, 0, 0];
+  const used = new Array(TYPES.length).fill(0);
   let points = 0;
   for (let i = 0; i < COMBOS.length; i++) {
     const n = uses[i];
@@ -209,7 +210,7 @@ function solve(rawCounts) {
   let checked = 0;
 
   const c5 = counts[5], c6 = counts[6], c7 = counts[7], c8 = counts[8];
-  const c9 = counts[9], c10 = counts[10], c11 = counts[11];
+  const c9 = counts[9], c10 = counts[10], c11 = counts[11], c12 = counts[12];
 
   const consider = (uses, points) => {
     checked++;
@@ -244,16 +245,28 @@ function solve(rawCounts) {
           c11 - c3
         );
         for (let c4 = 0; c4 <= c4Max; c4++) {
-          const points = tupleScore(counts, [c1, c2, c3, c4]);
-          if (points >= 0) consider([c1, c2, c3, c4], points);
+          // 组合5 只用到 400/500/600/800/1500/2000
+          const usedBy1234 = c1 + c2 + c3 + c4;
+          const k5Max = Math.min(
+            c7 - usedBy1234,
+            c8 - usedBy1234,
+            c9 - (c1 + c4),
+            c10 - (c2 + c4),
+            c11 - (c3 + c4),
+            c12
+          );
+          for (let k5 = 0; k5 <= k5Max; k5++) {
+            const points = tupleScore(counts, [c1, c2, c3, c4, k5]);
+            if (points >= 0) consider([c1, c2, c3, c4, k5], points);
+          }
         }
       }
     }
   }
 
   if (top.length === 0) {
-    // 理论上不会发生：四种组合都做 0 次一定可行
-    const empty = buildPlan(counts, [0, 0, 0, 0]);
+    // 理论上不会发生：所有组合都做 0 次一定可行
+    const empty = buildPlan(counts, [0, 0, 0, 0, 0]);
     best.plan = empty;
     best.alternatives = [];
   } else {
